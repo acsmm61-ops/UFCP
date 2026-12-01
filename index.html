@@ -93,6 +93,7 @@ button,.knob{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;us
 <section class="cockpit">
 <div class="ufcp" id="ufcp"><div class="plate">Ahmet Can Sağlam hayratıdır</div><div class="grid" id="grid"></div></div>
 <div class="hintline"><div><b id="pgname"></b></div><div id="hint"></div><div id="msg" role="status"></div></div>
+<div class="btnrow" style="justify-content:center;margin:14px 0 0"><button class="btn" id="b_wow" style="font-size:17px;padding:10px 26px;font-weight:700;letter-spacing:.06em">WOW</button></div>
 <div class="lower"><h2>Alt panel (Lower Panel)</h2><div class="ctl" id="ctl"></div></div>
 </section>
 <aside class="side">
@@ -143,6 +144,7 @@ function init(){
  const wp=Array(100).fill(null);
  [[0,39.95,32.69,2680],[1,39.60,32.20,2900],[2,39.20,31.60,3100],[3,38.726,30.601,3333],[4,38.55,31.90,3000],[5,39.40,32.90,3000]].forEach(([n,a,b,e])=>wp[n]=mkWp(a,b,e));
  const seqs=Array.from({length:31},()=>({w:[],inv:false,st:'OFF'}));seqs[1].w=[1,2,3,4,5];seqs[3].w=[31,32,33];wp[31]=mkWp(40.1,31.3);wp[32]=mkWp(40.5,30.5);wp[33]=mkWp(40.9,29.8);
+ for(let n=6;n<=57;n++){if(wp[n]||n===58)continue;const br=(n*37%360)*Math.PI/180,d=15+(n%9)*9;wp[n]=mkWp(+(39.95+d/60*Math.cos(br)).toFixed(4),+(32.69+d/60*Math.sin(br)/Math.cos(39.95*Math.PI/180)).toFixed(4),2500+(n%7)*100);}wp[59]=mkWp(39.80,32.30,2700);for(let n=60;n<=89;n++){const br=(n*53%360)*Math.PI/180,d=25+(n%10)*10;wp[n]=mkWp(+(39.95+d/60*Math.cos(br)).toFixed(4),+(32.69+d/60*Math.sin(br)/Math.cos(39.95*Math.PI/180)).toFixed(4),2400+(n%8)*100);}
  const pre=i=>{const a=[null];for(let n=1;n<=40;n++)a.push({k:i?(n===1?243000:n===2?363200:snap(300000+n*1725)):(n===1?121500:n===2?126200:snap(130000+n*425)),hq:false});return a;};
  const vp=[null];for(let n=1;n<=20;n++)vp.push(n===17?11590:10800+(n-1)*35);
  const tp=[null];for(let n=1;n<=20;n++)tp.push(n===5?{ch:126,xy:'Y'}:{ch:n*6,xy:'X'});
@@ -275,12 +277,12 @@ PG.NAVTUNE=()=>{const t=S.nt,on=S.pw.nav;const tap=()=>{S.nt=cyc(['VOR','TCN','I
    on?{r:tcnStr(cur),lock:c.mode==='SLV'?'SLV modunda kanal VOR/ILS frekansına bağlıdır (W4 ile modu değiştir)':null,edit:{mask:'###p',pmOpts:['X','Y'],min:1,commit:(s,pm)=>{const n=intIn(s,0,126);if(n==null)return'Kanal 0-126';const o={ch:n,xy:pm?'Y':'X'};if(c.p)c.pre[c.p]=o;else c.man=o;return true;}}}:BL,BL,
    on?{r:c.mode,tap:()=>{c.mode=cyc(['REC','T/R','SLV'],c.mode);}}:BL],inc:d=>{if(on)c.p=wrap(c.p,0,20,d);},hint:'W2: kanal numarası, ± ile X/Y. W4: REC (yalnız istikamet) → T/R (istikamet + mesafe) → SLV (kanal VOR/ILS frekansına bağlanır) → REC.'};}
  const f=S.iff,off=S.pw.iff==='OFF',pr=f.p?f.pre[f.p]:f.man,modes=['M1','M2','M3A','MC','M4','TIME'],m=modes[f.mi];
- const code=m==='TIME'?(()=>{const d=new Date();return p2(d.getUTCHours())+':'+p2(d.getUTCMinutes());})():m==='MC'||m==='M4'?'':pr[m];
+ const code=m==='TIME'?(()=>{const d=new Date();return p2(d.getUTCHours())+':'+p2(d.getUTCMinutes());})():m==='MC'?'FL'+String(Math.max(0,Math.round(ac.alt/100))).padStart(3,'0'):m==='M4'?'':pr[m];
  return{...nav,w:[off?{l:'IFF',r:'OFF'}:{l:'IFF',r:f.p?f.p:'M',edit:numSpec(1,s=>{const n=intIn(s,0,8);if(n==null)return'Ön ayar 1-8, 0 = manuel';f.p=n;return true;})},
   off?BL:{l:pr.en[m]?'•':'',r:m,tap:()=>{f.mi=(f.mi+1)%6;}},
-  off||m==='MC'||m==='M4'||m==='TIME'?{r:code}:{r:code,lock:m==='M2'&&!wow()?'Mod 2 kodu yalnız WOW ON iken girilir (AGL = 0)':null,edit:numSpec(m==='M1'?2:4,s=>{if(!octal(s,s.length))return'Kod sekizlik (0-7) olmalı';pr[m]=s;return true;})},
+  off||m==='MC'||m==='M4'||m==='TIME'?{r:code}:{r:code,lock:m==='M2'&&!wow()?'Mod 2 kodu yalnız WOW ON iken girilir (WOW düğmesi)':null,edit:numSpec(m==='M1'?2:4,s=>{if(!octal(s,s.length))return'Kod sekizlik (0-7) olmalı';pr[m]=s;return true;})},
   off?BL:{l:S.pw.iff,r:''}],pm:()=>{if(off){msg('IFF şalteri OFF: ± işlevsiz');return;}if(m==='TIME'){msg('TIME modunda ± işlevsiz');return;}const e=pr.en;e[m]=!e[m];if((m==='M3A'||m==='MC')&&!e[m]){e.M3A=false;e.MC=false;msg('Mod 3 ve Mod C birlikte devre dışı kalır');}else msg(m+(e[m]?' aktif (•)':' devre dışı'));},inc:d=>{if(!off)f.p=wrap(f.p,0,8,d);},
-  hint:'W2: mod seçimi (M1, M2, M3A, MC, M4, TIME). ± o modu açar/kapatır (•); Mod 3 ve Mod C birlikte kapanır. W3: kod (sekizlik); Mod 2 kodu yalnız WOW ON iken girilir. ID tuşu kimlik gönderir.'};};
+  hint:'W2: mod seçimi (M1, M2, M3A, MC, M4, TIME). ± o modu açar/kapatır (•); Mod 3 ve Mod C birlikte kapanır. W3: kod (sekizlik); Mod 2 kodu 4 hane (0-7); yalnız WOW ON iken girilir (alttaki WOW düğmesi). Mod C kodsuzdur: W3 bildirilen irtifayı (FLxxx) gösterir, ± ile açılıp kapanır. ID tuşu kimlik gönderir.'};};
 /* COM */
 const validFreq=k=>{if(![[30000,87975],[108000,155975],[156000,173975],[225000,399975]].some(([a,b])=>k>=a&&k<=b))return false;if(k>=118000&&k<=136990){const m=k%25;return m===0||m===5||m===10||m===15;}return k%25===0;};
 const fstr=o=>o.hq?'A'+((o.k-300000)/1000).toFixed(3).padStart(6,'0'):(o.k/1000).toFixed(3);
@@ -301,7 +303,7 @@ const COM=i=>()=>{const r=S.com[i],on=i?S.pw.c2:S.pw.c1,f=radio(i),nm='COM'+(i+1
 PG.COM1=COM(0);PG.COM2=COM(1);
 /* WAY */
 const WP=['LAT','LONG','ELEV','VALT','TOT','VOR','TCN','IFF'];
-PG.WAY=()=>{const y=S.way,n=y.n,p=S.wp[n],pr=WP[y.pi],lock=n>=60&&n<=88?'WPT 60-88 yalnız DTS ile yüklenir':n===58?'WPT 58 sistem tarafından ICAO için kullanılır':null;
+PG.WAY=()=>{const y=S.way,n=y.n,p=S.wp[n],pr=WP[y.pi],lock=n===58?'WPT 58 sistem tarafından ICAO için kullanılır':null;
  const hm=s=>s.slice(0,2)+':'+s.slice(2,4)+':'+s.slice(4);
  const need=()=>{if(!S.wp[n])S.wp[n]=mkWp(0,0,0);return S.wp[n];};
  const dmsSpec=lat=>({mask:'p ######',pmOpts:lat?['N','S']:['E','W'],commit:(s,pm)=>{const d=+s.slice(0,2),m=+s.slice(2,4),sc=+s.slice(4);if(d>(lat?90:99)||m>59||sc>59)return'Derece/dakika/saniye geçersiz';let v=d+m/60+sc/3600;if(pm)v=-v;need()[lat?'lat':'lon']=v;return true;}});
@@ -313,7 +315,7 @@ PG.WAY=()=>{const y=S.way,n=y.n,p=S.wp[n],pr=WP[y.pi],lock=n>=60&&n<=88?'WPT 60-
  else if(pr==='TOT'){val=p&&p.tot?hm(p.tot):'';ed={mask:'##:##:##',commit:s=>{if(+s.slice(0,2)>23||+s.slice(2,4)>59||+s.slice(4)>59)return'Saat geçersiz';need().tot=s;return true;}};}
  else{const k=pr.toLowerCase();val=p&&p[k]!=null?p[k]:'';ed=nu(k,2,1,20);}
  return{name:'WAY · waypoint düzenleme',w:[{l:'WPT',r:n,edit:numSpec(2,s=>{const v=intIn(s,0,99);if(v==null)return false;y.n=v;return true;},{min:1})},{l:pr,tap:()=>{y.pi=(y.pi+1)%8;}},{r:val,edit:ed,lock},BL],
-  inc:d=>{y.n=wrap(n,0,99,d);},hint:'W1: waypoint 0-99 (INC/DEC). W2: parametre (LAT, LONG, ELEV, VALT, TOT, VOR, TCN, IFF). W3: değer; ± ile N/S veya E/W. 60-88 kilitli.'+(lock?' Bu nokta kilitli.':'')};};
+  inc:d=>{y.n=wrap(n,0,99,d);},hint:'W1: waypoint 0-99 (INC/DEC). W2: parametre (LAT, LONG, ELEV, VALT, TOT, VOR, TCN, IFF). W3: değer; ± ile N/S veya E/W. 60-89 DTC ile yüklenir ama elle de girilebilir; 90-99 MRK ile kaydedilir.'+(lock?' Bu nokta kilitli.':'')};};
 /* SEQ */
 PG.SEQ=()=>{const u=S.seqUI,q=S.seqs[u.n];
  const sn=numSpec(2,s=>{const v=intIn(s,1,30);if(v==null)return false;u.n=v;u.off=0;return true;},{min:1});
@@ -364,7 +366,7 @@ PG.MRK=()=>{const n=S.mrk.last,p=S.wp[n];return{name:'MRK · mark noktası',w:[{
 PG.DIR=()=>{const b=navBase(),tg=b?b.pt:null,d=tg?dist(ac,tg):null,br=tg?bearing(ac,tg):null;
  const brs=br==null?'':n3(S.sys.ref==='MAG'?(br-MAGVAR+360)%360:br)+(S.sys.ref==='MAG'?'M':'T');
  const ete=d!=null&&ac.gs>0?(()=>{const s=Math.round(d/ac.gs*3600);return p2(Math.floor(s/3600))+':'+p2(Math.floor(s/60)%60)+':'+p2(s%60);})():'--:--:--';
- return{name:'DIR · Direct-To',w:[{l:b&&b.label.length>5?'':'DR',r:b?b.label:'',edit:{masks:['##','######'],alpha:true,min:1,commit:(s,pm)=>{if(pm===1)return directTo(0,s);const n=intIn(s,0,99);if(n==null)return false;if(n===58)return'WPT 58 yalnız ICAO için';if(!S.wp[n])return'WPT '+n+' tanımlı değil';const r=directTo(n);msg('Direct-To '+n+' · course '+n3(S.crs.EGI));return r;}}},
+ return{name:'DIR · Direct-To',w:[{l:b&&b.label.length>5?'':'DR',r:b?b.label:'',edit:{masks:['##','######'],alpha:true,min:1,commit:(s,pm)=>{if(pm===1)return directTo(0,s);const n=intIn(s,0,99);if(n==null)return false;if(n===58)return'WPT 58 yalnız ICAO için';if(!S.wp[n])return n>=90?'WPT '+n+' henüz MARK edilmedi (MRK tuşu)':'WPT '+n+' tanımlı değil';const r=directTo(n);msg('Direct-To '+n+' · course '+n3(S.crs.EGI));return r;}}},
   {r:d==null?'':d.toFixed(1)},{r:S.dir.tm?ete:Math.round(ac.gs)+'KT',tap:()=>{S.dir.tm=!S.dir.tm;}},{r:brs}],
   hint:'W1 → ± → ICAO (örn. LTAC) veya waypoint numarası → ENT: o noktaya Direct-To ve course otomatik. W2: mesafe NM · W3: kalan süre/yer hızı · W4: bearing.'};};
 /* BLANK: radyo/nav özet sayfası (sunum s.83) */
@@ -429,7 +431,7 @@ function render(){
   hud=(S.sw.text==='TEXT'?`<div class="hl">${plain.join('\n').replace(/</g,'&lt;')}</div>`:'')+`<svg viewBox="0 0 160 100" aria-label="HUD sembolojisi"><line x1="20" y1="56" x2="140" y2="56" stroke="currentColor" stroke-width=".8" stroke-dasharray="5 3"/><g transform="translate(${80+dx} 56)" stroke="currentColor" fill="none" stroke-width="1.2"><circle r="4"/><path d="M-4 0H-10M4 0H10M0 -4V-8"/></g></svg>`+
   `<div class="hb">${S.sw.text==='FPM'?'FPM CAGED':''}  HDG ${n3(S.sys.hdg)}  SPD ${S.sys.spd}  ${S.sys.unit==='INHG'?(S.sys.set/100).toFixed(2):S.sys.set}</div>`;}
  setH($('#hud'),hud,'hud');$('#hud').style.opacity=Math.max(.06,bright/100);
- setH($('#hudinfo'),`<div class="kv"><span>HUD parlaklık</span><b>${Math.round(bright)}%</b></div><div class="kv"><span>UFCP penceresi</span><b>${S.sw.text==='TEXT'?'HUD’da':'gizli'}</b></div><div class="kv"><span>Arka MFD</span><b>${S.sw.tandem==='TANDEM'?'ön MFD tekrarı':'normal'}</b></div>`,'hudi');
+ setH($('#hudinfo'),`<div class="kv"><span>WOW</span><b>${wow()?'ON':'OFF'}</b></div><div class="kv"><span>HUD parlaklık</span><b>${Math.round(bright)}%</b></div><div class="kv"><span>UFCP penceresi</span><b>${S.sw.text==='TEXT'?'HUD’da':'gizli'}</b></div><div class="kv"><span>Arka MFD</span><b>${S.sw.tandem==='TANDEM'?'ön MFD tekrarı':'normal'}</b></div>`,'hudi');
  /* nav kartı */
  const tg=navTarget(),b=navBase();let nv=['—','—','—','—','—'];
  if(tg){const d=dist(ac,tg.pt),br=bearing(ac,tg.pt),crs=(S.crs[S.sub]+(S.sys.ref==='MAG'?MAGVAR:0)+360)%360,xt=d*Math.sin(angd(br,crs)*RAD);
@@ -439,7 +441,7 @@ function render(){
  /* sim girişleri */
  [['s_hdg',ac.hdg],['s_gs',ac.gs],['s_alt',ac.alt],['s_agl',ac.agl],['s_amb',S.amb]].forEach(([id,v])=>{const el=$('#'+id);if(document.activeElement!==el)el.value=Math.round(v);});
  $('#s_iff').value=S.pw.iff;$('#s_fuel').value=S.fuel;
- $('#b_run').textContent=S.sim.run?'Uçuşu durdur':'Uçuşu başlat';$('#b_run').classList.toggle('on',S.sim.run);
+ $('#b_wow').textContent='WOW '+(wow()?'ON':'OFF');$('#b_wow').classList.toggle('on',wow());$('#b_run').textContent=S.sim.run?'Uçuşu durdur':'Uçuşu başlat';$('#b_run').classList.toggle('on',S.sim.run);
  $('#b_nav').classList.toggle('on',S.pw.nav);$('#b_c1').classList.toggle('on',S.pw.c1);$('#b_c2').classList.toggle('on',S.pw.c2);
 }
 /* ---- olaylar ---- */
@@ -495,6 +497,7 @@ const bind=(id,f)=>$('#'+id).addEventListener('input',e=>{f(e.target.value);rend
 bind('s_hdg',v=>ac.hdg=clamp(+v||0,0,359));bind('s_gs',v=>ac.gs=clamp(+v||0,0,450));bind('s_alt',v=>ac.alt=clamp(+v||0,0,50000));bind('s_agl',v=>ac.agl=clamp(+v||0,0,50000));bind('s_amb',v=>S.amb=+v);
 bind('s_spd',v=>S.sim.speed=+v);bind('s_iff',v=>S.pw.iff=v);bind('s_fuel',v=>{S.fuel=v;S.fuelAck=false;});
 $('#s_pos').addEventListener('change',e=>{const d=DB[e.target.value];if(d){ac.lat=d[1];ac.lon=d[2];S.ofs.done=false;msg('Konum: '+e.target.value);}e.target.value='';render();});
+$('#b_wow').onclick=()=>apply(()=>{if(wow()){ac.agl=Math.max(ac.agl,500);ac.gs=Math.max(ac.gs,120);msg('WOW OFF: havada');}else{ac.agl=0;ac.gs=0;msg('WOW ON: yerde (AGL 0, GS 0)');}});
 $('#b_run').onclick=()=>apply(()=>S.sim.run=!S.sim.run);
 $('#b_nav').onclick=()=>apply(()=>S.pw.nav=!S.pw.nav);$('#b_c1').onclick=()=>apply(()=>S.pw.c1=!S.pw.c1);$('#b_c2').onclick=()=>apply(()=>S.pw.c2=!S.pw.c2);
 $('#reset').onclick=()=>{init();render();};
